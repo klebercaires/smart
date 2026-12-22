@@ -55,10 +55,22 @@ const ago = s => s < 60 ? s + ' s' : s < 3600 ? Math.round(s / 60) + ' min' : Ma
 
 const all = q => document.querySelectorAll(q);
 const logItem = l => { const [when, ...what] = l.split(' - '); return item(what.join(' - '), when); };
+let lockState = -1;
+const LOCK_TEXT = l => l < 0 ? 'Estado desconhecido' : l ? 'Trancada' : 'Aberta';
+function paintLock(l) {
+  lockState = l;
+  all('.lstate').forEach(e => e.textContent = LOCK_TEXT(l));
+  $('#lockText').textContent = LOCK_TEXT(l); $('#cSec').textContent = LOCK_TEXT(l);
+  $('#lockTile').dataset.on = l === 0;
+  $('#lockTile').style.setProperty('--c', l === 0 ? 'var(--orange)' : 'var(--teal)');
+  const icon = l === 0 ? '#i-unlock' : '#i-lock';
+  $('#lockIcon use').setAttribute('href', icon); $('#knobIcon').setAttribute('href', icon);
+  $('#sw').dataset.s = l; $('#sw').setAttribute('aria-checked', l === 0);
+  if (!knob.held) knob.to(l < 0 ? .5 : l ? 0 : 1);
+}
 function show(s) {
   all('[data-lname]').forEach(e => e.textContent = s.name);
-  all('.lock').forEach(e => e.dataset.s = s.locked);
-  all('.lstate').forEach(e => e.textContent = s.locked < 0 ? 'Estado desconhecido' : s.locked ? 'Trancada' : 'Aberta');
+  if (!busy) paintLock(s.locked);
   const old = s.ts ? Math.round((Date.now() - s.ts) / 1000) : 0;
   all('[data-lage]').forEach(e => e.textContent = s.stateAge < 0 ? '' : 'atualizado há ' + ago(Math.max(0, s.stateAge + old)));
   $('#sBat').textContent = s.battery < 0 ? '-' : s.battery + '%';
@@ -67,29 +79,145 @@ function show(s) {
   $('#sNet').textContent = s.remote ? 'Ativo' : 'Inativo';
   env(s.env || {});
   const pill = $('#link-pill'), up = LOCAL || online;
-  pill.textContent = LOCAL ? 'na rede de casa' : up ? 'placa online' : 'placa offline';
+  pill.textContent = LOCAL ? 'em casa' : up ? 'online' : 'offline';
   pill.className = 'pill ' + (up ? 'on' : 'off');
-  const log = s.log || [];
-  fill($('#log'), log.map(logItem), 'Nada ainda.');
-  fill($('#recent'), log.slice(0, 3).map(logItem), 'Nada ainda.');
+  fill($('#log'), (s.log || []).map(logItem), 'Nada ainda.');
 }
+
+// ---------- movimento (molas que partem do valor atual, para poder interromper) ----------
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+function spring(apply, start) {
+  const m = { x: start, v: 0, raf: 0, held: false, target: start };
+  m.stop = () => { cancelAnimationFrame(m.raf); m.raf = 0; };
+  m.set = x => { m.x = x; apply(x); };
+  // damping 1 = sem quique; response = quão rápido chega, em segundos.
+  m.to = (target, { velocity = m.v, damping = 1, response = .35, done } = {}) => {
+    m.stop(); m.target = target;
+    if (still.matches || document.hidden) { m.v = 0; m.set(target); done && done(); return; }
+    const k = (2 * Math.PI / response) ** 2, c = 4 * Math.PI * damping / response;
+    let last = performance.now(); m.v = velocity;
+    const step = now => {
+      let dt = Math.min(.064, (now - last) / 1000); last = now;
+      for (; dt > 0; dt -= .004) { const h = Math.min(.004, dt); m.v += (-k * (m.x - target) - c * m.v) * h; m.x += m.v * h; }
+      const span = Math.max(1, Math.abs(target));
+      if (Math.abs(m.x - target) < span * .001 && Math.abs(m.v) < span * .02) { m.v = 0; m.raf = 0; m.set(target); done && done(); return; }
+      apply(m.x); m.raf = requestAnimationFrame(step);
+    };
+    m.raf = requestAnimationFrame(step);
+  };
+  return m;
+}
+const project = v => v / 1000 * .998 / (1 - .998);               // onde o gesto iria parar
+const rubber = (over, size) => over * size * .55 / (size + .55 * Math.abs(over));
+// Arrasto 1:1 com histórico de velocidade. Retorna por onEnd se houve arrasto ou só um toque.
+function drag(el, { onStart, onMove, onEnd }) {
+  el.addEventListener('pointerdown', e => {
+    if (e.button || el.disabled || e.target.closest('#close')) return;
+    el.setPointerCapture(e.pointerId);
+    const y0 = e.clientY, trail = [[e.timeStamp, e.clientY]];
+    let moved = false;
+    onStart();
+    const move = ev => {
+      trail.push([ev.timeStamp, ev.clientY]); if (trail.length > 5) trail.shift();
+      if (Math.abs(ev.clientY - y0) > 8) moved = true;
+      if (moved) onMove(ev.clientY - y0);
+    };
+    const end = ev => {
+      el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', end); el.removeEventListener('pointercancel', end);
+      const [t0, a] = trail[0], [t1, b] = trail[trail.length - 1];
+      onEnd(moved && ev.type === 'pointerup', t1 > t0 && ev.timeStamp - t1 < 80 ? (b - a) / (t1 - t0) * 1000 : 0, ev.type);
+    };
+    el.addEventListener('pointermove', move); el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  });
+}
+
+// interruptor grande da fechadura: 0 = trancada (embaixo), 1 = aberta (em cima)
+const knob = spring(p => $('#sw').style.setProperty('--p', p), 0);
+function lockAction(open) {
+  if (busy) return;
+  knob.to(open ? 1 : 0);
+  const done = run(open ? 'Abrir' : 'Trancar', () => api(open ? 'unlock' : 'lock'));
+  $('#sheet').classList.add('busy');
+  $('#lockText').textContent = open ? 'Abrindo…' : 'Trancando…';
+  all('.lstate').forEach(e => e.textContent = $('#lockText').textContent);
+  done.then(() => { $('#sheet').classList.remove('busy'); paintLock(lockState); });
+}
+const toggle = () => { const open = lockState !== 0; if (!open || confirm('Abrir a fechadura?')) lockAction(open); };
+{
+  const sw = $('#sw'); let from = 0, travel = 1;
+  drag(sw, {
+    onStart() { knob.stop(); knob.held = true; from = knob.x; travel = sw.clientHeight - 132; },
+    onMove(dy) { let p = from - dy / travel; if (p > 1) p = 1 + rubber(p - 1, 1) * .3; if (p < 0) p = rubber(p, 1) * .3; knob.set(p); },
+    onEnd(moved, vy, type) {
+      knob.held = false;
+      if (type !== 'pointerup') { knob.to(from); return; }
+      if (!moved) { toggle(); if (!busy) knob.to(from); return; }
+      // É uma porta: vale a posição em que o dedo soltou, sem contar o impulso do gesto.
+      const wantOpen = lockState !== 0, passed = wantOpen ? knob.x > .65 : knob.x < .35;
+      knob.v = -vy / travel;
+      if (passed) lockAction(wantOpen); else knob.to(from, { damping: .8 });
+    },
+  });
+  sw.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+}
+
+// painel deslizante
+const sheetH = () => $('#sheet').offsetHeight;
+const sheet = spring(y => { $('#sheet').style.transform = 'translateY(' + y + 'px)'; $('#scrim').style.opacity = .45 * Math.max(0, 1 - y / sheetH()); }, 0);
+let opener;
+function openSheet() {
+  if ($('#sheet').hidden) { opener = document.activeElement; $('#sheet').hidden = false; $('#scrim').hidden = false; sheet.set(sheetH()); }
+  sheet.to(0, { response: .35 });
+  $('#close').focus({ preventScroll: true }); warm();
+}
+function closeSheet(velocity = 0) {
+  sheet.to(sheetH(), { velocity, response: .3, done: () => { $('#sheet').hidden = true; $('#scrim').hidden = true; opener && opener.focus({ preventScroll: true }); } });
+}
+{
+  let from = 0;
+  drag($('#grab'), {
+    onStart() { sheet.stop(); from = sheet.x; },
+    onMove(dy) { const y = from + dy; sheet.set(y < 0 ? rubber(y, sheetH()) : y); },
+    onEnd(moved, v) {
+      if (!moved) { sheet.to(0); return; }
+      if (sheet.x + project(v) > sheetH() / 2) closeSheet(v); else sheet.to(0, { velocity: v, damping: .8, response: .3 });
+    },
+  });
+}
+$('#close').onclick = () => closeSheet();
+$('#scrim').onclick = () => closeSheet();
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet(); });
+$('#lockMore').onclick = openSheet; $('#chipSec').onclick = openSheet; $('#lockIcon').onclick = toggle;
+$('#toSettings').onclick = () => { closeSheet(); sub = 'config'; location.hash = 'fechadura'; tabs(); };
+
+// papel de parede próprio (fica só neste aparelho)
+const wall = url => $('#wall').style.backgroundImage = url ? 'url(' + url + ')' : '';
+wall(localStorage.getItem('wall'));
+$('#wallReset').onclick = () => { localStorage.removeItem('wall'); wall(''); };
+$('#wallFile').onchange = async e => {
+  try {
+    const img = await createImageBitmap(e.target.files[0]), k = Math.min(1, 1600 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const url = c.toDataURL('image/jpeg', .8); localStorage.setItem('wall', url); wall(url);
+  } catch { say('Não consegui usar essa foto.'); }
+};
 
 // ---------- sensores ----------
 const num = (v, digits) => v.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 function env(e) {
-  const set = (k, text, unit) => {
-    const el = $('[data-env=' + k + ']'), none = text === undefined;
-    el.textContent = none ? 'Sem sensor' : text;
-    el.classList.toggle('word', none || !unit);
-    if (!none && unit) { const u = document.createElement('small'); u.textContent = unit; el.append(u); }
+  const set = (k, text, on) => {
+    const tile = $('[data-tile=' + k + ']');
+    tile.hidden = text === undefined;
+    if (text !== undefined) { $('[data-env=' + k + ']').textContent = text; tile.dataset.on = !!on; }
   };
-  set('temp', e.temp === undefined ? undefined : num(e.temp, 1), '°C');
-  set('hum', e.hum === undefined ? undefined : num(e.hum, 0), '%');
-  set('press', e.press === undefined ? undefined : num(e.press, 0), 'hPa');
-  set('motion', e.motion === undefined ? undefined : e.motion ? 'Movimento' : e.motionAgo < 0 ? 'Sem movimento' : 'Há ' + ago(e.motionAgo));
-  set('light', e.light === undefined ? undefined : e.light ? 'Claro' : 'Escuro');
-  const n = $('[data-noenv]'); n.hidden = !['temp', 'press', 'motion', 'light'].every(k => e[k] === undefined);
-  n.textContent = 'Nenhum sensor ligado à placa. Veja como ligar na aba Sensores.';
+  set('temp', e.temp === undefined ? undefined : num(e.temp, 1) + ' °C');
+  set('hum', e.hum === undefined ? undefined : num(e.hum, 0) + '%');
+  set('press', e.press === undefined ? undefined : num(e.press, 0) + ' hPa');
+  set('motion', e.motion === undefined ? undefined : e.motion ? 'Movimento' : e.motionAgo < 0 ? 'Sem movimento' : 'Há ' + ago(e.motionAgo), e.motion);
+  set('light', e.light === undefined ? undefined : e.light ? 'Claro' : 'Escuro', e.light);
+  $('[data-noenv]').hidden = e.temp !== undefined;
+  $('#cClima').textContent = e.temp === undefined ? 'Sem sensor' : num(e.temp, 1) + ' °C';
 }
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -154,17 +282,15 @@ async function run(label, fn) {
   try { const r = await fn(); say(label + ': feito' + (r && r.ms ? ' em ' + (r.ms / 1000).toFixed(1).replace('.', ',') + ' s' : '') + '.'); } catch (e) { say(e.message); }
   busy = false; document.querySelectorAll('button').forEach(b => b.disabled = false); status();
 }
-const TITLES = { inicio: 'Início', fechadura: 'Fechadura', sensores: 'Sensores', atividade: 'Atividade', ajustes: 'Ajustes' };
-let sub = 'controle';
+const TITLES = { inicio: 'Minha Casa', fechadura: 'Fechadura', sensores: 'Clima', atividade: 'Atividade', ajustes: 'Ajustes' };
+let sub = 'senhas';
 function tabs() {
   const want = location.hash.slice(1), tab = TITLES[want] ? want : 'inicio';
   all('[data-tab]').forEach(d => d.hidden = d.dataset.tab !== tab);
   all('[data-sub]').forEach(d => d.hidden = d.dataset.sub !== sub);
   all('[data-go]').forEach(b => b.className = b.dataset.go === sub ? 'sel' : '');
   all('#nav a').forEach(a => a.className = a.hash === '#' + tab ? 'sel' : '');
-  $('#title').textContent = tab === 'inicio' ? 'Casa Inteligente' : TITLES[tab];
-  const day = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-  $('#today').textContent = day[0].toUpperCase() + day.slice(1);
+  $('#title').textContent = TITLES[tab];
   loadSensors();
 }
 all('[data-go]').forEach(b => b.onclick = () => { sub = b.dataset.go; tabs(); });
@@ -174,10 +300,7 @@ addEventListener('hashchange', tabs);
 function showApp() { $('#login').hidden = true; $('#app').hidden = false; $('#nav').hidden = false; tabs(); }
 for (const id of ['usePir', 'useLdr']) $('#' + id).onchange = () => run('Salvar sensores', async () => { await api('sensors_set', { pir: $('#usePir').checked, ldr: $('#useLdr').checked }); });
 
-document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
-  if (b.dataset.a === 'unlock' && !confirm('Abrir a fechadura?')) return;
-  run(b.textContent.trim(), () => api(b.dataset.a));
-});
+document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => run('Consultar', () => api(b.dataset.a)));
 $('#alGet').onclick = () => run('Ler trancamento', async () => { $('#secs').value = (await api('autolock_get')).seconds; });
 $('#alSet').onclick = () => run('Salvar trancamento', () => api('autolock_set', { seconds: Number($('#secs').value) }));
 $('#sOn').onclick = () => run('Ligar som', () => api('sound_set', { on: true }));

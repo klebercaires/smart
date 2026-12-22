@@ -1,101 +1,135 @@
 <!doctype html><html lang=pt-BR><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv=Content-Security-Policy content="default-src 'self'; style-src 'unsafe-inline'; connect-src 'self' wss:">
-<meta name=referrer content=no-referrer><title>Casa Inteligente</title>
-<meta name=apple-mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-title content=Casa><meta name=theme-color content="#0e1119">
+<meta http-equiv=Content-Security-Policy content="default-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' wss:">
+<meta name=referrer content=no-referrer><link rel=icon href="data:,"><title>Casa Inteligente</title>
+<meta name=apple-mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-title content=Casa>
+<meta name=apple-mobile-web-app-status-bar-style content=black-translucent><meta name=theme-color content="#3a2f52">
 <style>
-:root{color-scheme:light dark;--bg:#eef0f6;--card:#fff;--soft:#f4f5fa;--tx:#151822;--mut:#636a7e;--line:#1518221a;--ac:#4a5cf0;--ac2:#7a5cf0;--ok:#0f8a56;--warn:#b85c07;--bad:#cf2f36;--s1:#2a78d6;--s2:#eb6834;--shadow:0 6px 24px #1d21400f}
-@media(prefers-color-scheme:dark){:root{--bg:#0b0d13;--card:#171b26;--soft:#202534;--tx:#eef0f7;--mut:#99a0b5;--line:#ffffff17;--ac:#6c7dff;--ac2:#9a7bff;--ok:#3ecf8e;--warn:#f0a04b;--bad:#ff6b6f;--s1:#3987e5;--s2:#d95926;--shadow:none}}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
-svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}h2{font-size:.95rem;margin:0 0 12px}h3{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:22px 4px 10px}
-.wrap{max-width:1060px;margin:0 auto;padding:18px 14px 110px}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:2px 4px 16px}
-.pill{font-size:.75rem;font-weight:600;padding:6px 12px;border-radius:99px;background:var(--card);color:var(--mut);white-space:nowrap}
-.pill.on{color:var(--ok)}.pill.off{color:var(--bad)}.pill:empty{display:none}
-.card{background:var(--card);border-radius:20px;padding:18px;box-shadow:var(--shadow);min-width:0}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));align-items:start}
-.tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-.tile{display:flex;flex-direction:column;gap:10px}
-.tile .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--ac)}
-.tile b{font-size:1.7rem;font-weight:700;line-height:1.1}.tile b small{font-size:.9rem;color:var(--mut);font-weight:600;margin-left:2px}
-.tile b.word{font-size:1.15rem;line-height:1.9rem}.tile span{font-size:.8rem;color:var(--mut)}
-.bad{color:var(--bad)}
-button,input,select{font:inherit;color:inherit;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:11px 14px;max-width:100%}
-input,select{width:100%;margin:4px 0 8px;background:var(--soft)}
-button{cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-button:disabled{opacity:.45;cursor:default}
-.pri{background:linear-gradient(135deg,var(--ac),var(--ac2));border-color:transparent;color:#fff}
+:root{color-scheme:dark;--tx:#fff;--mut:#ffffffb3;--line:#ffffff1f;--glass:#1c1a2473;--chrome:#1c1a248c;--fill:#ffffff1f;--card:#262330;
+--teal:#63e6d2;--orange:#ff9f0a;--yellow:#ffd60a;--blue:#64b5ff;--green:#32d74b;--bad:#ff6961;--s1:#3987e5;--s2:#d95926}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html{background:#2a2440}
+body{margin:0;color:var(--tx);font:100%/1.4 -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+#wall{position:fixed;inset:0;z-index:-1;background:
+ radial-gradient(90% 60% at 8% 0,#e8935f 0,transparent 62%),radial-gradient(80% 65% at 100% 14%,#a2558f 0,transparent 66%),
+ radial-gradient(110% 70% at 12% 100%,#1f6f78 0,transparent 64%),linear-gradient(165deg,#6a4a78,#2a2c55 55%,#171b33);background-size:cover;background-position:center}
+#wall::after{content:"";position:absolute;inset:0;background:#0000001f}
+@media(prefers-color-scheme:dark){#wall::after{background:#00000066}}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1{font-size:2.125rem;line-height:1.1;letter-spacing:-.022em;font-weight:700;margin:0;text-shadow:0 1px 12px #0003}
+h2{font-size:1.0625rem;letter-spacing:-.008em;font-weight:600;margin:0 0 12px}
+h3{font-size:1.25rem;letter-spacing:-.014em;font-weight:700;margin:26px 2px 10px;text-shadow:0 1px 8px #0003}
+.wrap{max-width:900px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 16px 120px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 2px 18px}
+.glass,.card,.tile,.chip,nav,.seg,#sheet{-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%)}
+.pill{font-size:.75rem;font-weight:600;letter-spacing:.01em;padding:6px 11px;border-radius:99px;background:var(--glass);white-space:nowrap}
+.pill::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mut);margin-right:6px}
+.pill.on::before{background:var(--green)}.pill.off::before{background:var(--bad)}.pill:empty{display:none}
+button,input,select{font:inherit;color:inherit;border:0;border-radius:12px;background:var(--fill);padding:11px 14px;max-width:100%}
+select option{background:var(--card)}
+input,select{width:100%;margin:4px 0 10px}
+input::placeholder{color:#ffffff80}
+button{cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s ease-out,background-color .2s}
+button:active:not(:disabled){transform:scale(.96)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.pri{background:#fff;color:#111}
 .wide{width:100%;margin-top:8px}
 .row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
-input[type=checkbox]{width:auto;margin:0 8px 0 0}
-label{font-size:.82rem;color:var(--mut);display:block}
-.muted{color:var(--mut);font-size:.82rem;margin:8px 0 0}
+input[type=checkbox]{appearance:none;width:51px;height:31px;border-radius:99px;margin:0;padding:0;background:#78788052;position:relative;cursor:pointer;flex:none;transition:background-color .2s}
+input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px #0004;transition:transform .25s cubic-bezier(.3,1.2,.5,1)}
+input[type=checkbox]:checked{background:var(--green)}input[type=checkbox]:checked::after{transform:translateX(20px)}
+label{font-size:.8125rem;color:var(--mut);display:block}
+.muted{color:var(--mut);font-size:.8125rem;margin:8px 0 0}
+.card{background:var(--glass);border-radius:22px;padding:18px;min-width:0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
 ul{list-style:none;padding:0;margin:0}
-li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
 li:first-child{border-top:0}li small{color:var(--mut);display:block}li button{padding:7px 12px;color:var(--bad)}
 li .acts{display:flex;gap:6px}li .acts button.neutral{color:var(--tx)}
-/* fechadura */
-.lockhead{display:flex;align-items:center;gap:14px}
-.ring{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--mut);flex:none}
-.ring svg.i{width:30px;height:30px}
-[data-s="1"] .ring{color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
-[data-s="0"] .ring{color:var(--warn);background:color-mix(in srgb,var(--warn) 17%,transparent)}
-.lock .closed{display:none}.lock[data-s="1"] .closed{display:block}.lock[data-s="1"] .opened{display:none}
-.lstate{font-size:1.35rem;font-weight:750;display:block}
-.lock .row{margin-top:16px}.lock .row button{padding:15px}
-#hero{text-align:center;padding:30px 18px 22px}#hero .lockhead{flex-direction:column}#hero .ring{width:140px;height:140px}#hero .ring svg.i{width:62px;height:62px}#hero .lstate{font-size:1.9rem}
-.seg{display:flex;gap:4px;background:var(--card);padding:4px;border-radius:14px;margin-bottom:12px;overflow-x:auto}
-.seg button{flex:1;border:0;background:none;color:var(--mut);padding:9px 10px;white-space:nowrap}.seg button.sel{background:var(--soft);color:var(--tx)}
-.days{display:flex;gap:4px;margin:8px 0}.days button{flex:1;padding:8px 0;font-size:.8rem}.days button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+/* atalhos no topo */
+.chips{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:2px 16px 4px;scrollbar-width:none}
+.chip{background:var(--glass);border-radius:99px;padding:8px 16px 8px 10px;gap:9px;text-align:left;white-space:nowrap;flex:none}
+.chip b{display:block;font-size:.8125rem;line-height:1.2}.chip small{display:block;font-size:.75rem;color:var(--mut);font-weight:500}
+.chip svg.i{width:28px;height:28px}
+/* blocos de acessórios */
+.tiles{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:620px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1180px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{display:flex;align-items:center;gap:10px;min-height:70px;padding:10px 12px;border-radius:22px;background:var(--glass);text-align:left;cursor:pointer;transition:transform .1s ease-out,background-color .25s,color .25s}
+.tile:active{transform:scale(.96)}.tile:disabled,.chip:disabled{opacity:1}
+.tile .ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--c,#fff);flex:none;padding:0}
+.tile .tx{min-width:0;flex:1}.tile b{display:block;font-size:.875rem;font-weight:600;line-height:1.25;letter-spacing:-.004em}
+.tile span.v{display:block;font-size:.8125rem;font-weight:500;color:var(--mut);line-height:1.3}
+.tile[data-on="true"]{background:#ffffffeb;color:#111}.tile[data-on="true"] .v{color:#00000099}.tile[data-on="true"] .ic{background:var(--c);color:#fff}
+.bad{color:var(--bad)}
+/* painel da fechadura */
+#scrim{position:fixed;inset:0;background:#000;opacity:0;z-index:4}
+#sheet{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:440px;height:min(640px,92vh);z-index:5;border-radius:30px 30px 0 0;background:#24202ef2;display:flex;flex-direction:column;align-items:center;padding:8px 22px calc(env(safe-area-inset-bottom) + 20px);will-change:transform;box-shadow:0 -10px 40px #0006}
+#grab{align-self:stretch;touch-action:none;cursor:grab;text-align:center;position:relative;padding:6px 40px 4px}
+#grab::before{content:"";display:block;width:38px;height:5px;border-radius:9px;background:#ffffff4d;margin:0 auto 14px}
+#grab b{display:block;font-size:1.25rem;letter-spacing:-.014em}#grab span{color:var(--mut);font-size:.9375rem}
+#close{position:absolute;right:-6px;top:18px;width:32px;height:32px;border-radius:50%;padding:0}
+#sw{--p:0;width:132px;height:min(300px,40vh);border-radius:40px;background:#ffffff1a;position:relative;touch-action:none;margin:auto 0;padding:0;flex:none;transition:background-color .3s}
+#sw:active:not(:disabled){transform:none}#sw:disabled{opacity:1}
+#sw[data-s="0"]{background:#ff9f0a59}#sw[data-s="1"]{background:#63e6d233}
+#knob{position:absolute;left:8px;width:116px;height:116px;bottom:calc(8px + var(--p)*(100% - 132px));border-radius:34px;background:#fff;color:#111;display:grid;place-items:center;box-shadow:0 6px 18px #0005}
+#knob svg.i{width:46px;height:46px}
+.busy #knob svg{animation:pulse 1s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.25}}
+#sheet .row{align-self:stretch}
+.seg{display:flex;gap:2px;background:var(--glass);padding:3px;border-radius:13px;margin-bottom:14px}
+.seg button{flex:1;background:none;padding:8px 6px;border-radius:10px;font-size:.8125rem;min-width:0}.seg button.sel{background:#ffffff38}
+.days{display:flex;gap:4px;margin:8px 0}.days button{flex:1;padding:8px 0;font-size:.75rem;min-width:0}.days button.on{background:#fff;color:#111}
 /* gráficos */
 .chart{position:relative;height:170px}.chart svg{display:block;width:100%;height:170px;overflow:visible;touch-action:pan-y}
 .chart text{fill:var(--mut);font-size:11px}.chart .g{stroke:var(--line);stroke-width:1}
-.tip{position:absolute;top:0;pointer-events:none;background:var(--tx);color:var(--bg);border-radius:8px;padding:4px 8px;font-size:.75rem;white-space:nowrap;transform:translateX(-50%)}
-.empty{display:grid;place-items:center;height:100%;text-align:center;color:var(--mut);font-size:.85rem}
-details{margin-top:8px;font-size:.82rem}summary{cursor:pointer;color:var(--mut)}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:4px 0;border-bottom:1px solid var(--line)}
+.tip{position:absolute;top:0;pointer-events:none;background:#fff;color:#111;border-radius:8px;padding:4px 8px;font-size:.75rem;white-space:nowrap;transform:translateX(-50%)}
+.empty{display:grid;place-items:center;height:100%;text-align:center;color:var(--mut);font-size:.875rem}
+details{margin-top:12px;font-size:.8125rem}summary{cursor:pointer}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:8px}td,th{text-align:left;padding:5px 0;border-bottom:1px solid var(--line)}
 /* navegação */
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:2}
-nav a{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--mut);font-size:.72rem;font-weight:600;padding:10px 0 11px}
-nav a.sel{color:var(--ac)}nav .brand{display:none}
+nav{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:460px;margin:auto;background:var(--chrome);border-radius:99px;display:flex;padding:5px;z-index:2;box-shadow:0 8px 30px #0004}
+nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;text-decoration:none;color:var(--mut);font-size:.625rem;font-weight:600;letter-spacing:.01em;padding:7px 0 6px;border-radius:99px;min-width:0}
+nav a:active{background:var(--fill)}nav a.sel{color:#fff;background:#ffffff26}
 @media(min-width:860px){
- nav{top:0;right:auto;width:210px;flex-direction:column;justify-content:flex-start;gap:4px;padding:20px 12px;border-top:0;border-right:1px solid var(--line)}
- nav .brand{display:flex;gap:10px;align-items:center;font-weight:750;padding:0 10px 18px}nav .brand svg{color:var(--ac)}
- nav a{flex:none;max-width:none;flex-direction:row;gap:12px;font-size:.92rem;padding:11px 12px;border-radius:12px}nav a.sel{background:var(--soft)}
- nav:not([hidden])~.wrap{margin-left:210px;padding:26px 28px 60px}
+ nav{top:12px;bottom:12px;left:12px;right:auto;width:232px;margin:0;border-radius:26px;flex-direction:column;gap:2px;padding:18px 10px}
+ nav a{flex:none;flex-direction:row;gap:12px;font-size:.9375rem;font-weight:500;padding:9px 12px;border-radius:12px;color:#fff}
+ nav:not([hidden])~.wrap{margin-left:256px;max-width:none;padding:34px 32px 60px}
 }
-#login{max-width:420px;margin:8vh auto}
-#msg{position:fixed;left:14px;right:14px;bottom:76px;max-width:432px;margin:auto;background:var(--tx);color:var(--bg);border-radius:12px;padding:12px 14px;font-size:.9rem;z-index:3}
+#login{max-width:400px;margin:6vh auto}
+#msg{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 86px);max-width:420px;margin:auto;background:#fffffff2;color:#111;border-radius:16px;padding:12px 16px;font-size:.875rem;font-weight:500;z-index:6;box-shadow:0 8px 30px #0005}
 #msg:empty{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}button:active,.tile:active{transform:none}}
+@media(prefers-reduced-transparency:reduce){:root{--glass:#2c2838;--chrome:#2c2838}#sheet{background:#24202e}}
+@media(prefers-contrast:more){:root{--glass:#000000d9;--chrome:#000;--mut:#fff}.card,.tile,nav{border:1px solid #fff}}
 </style>
 
 <svg style="display:none"><defs>
 <symbol id=i-home viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5M5 9v11h5v-6h4v6h5V9"/></symbol>
-<symbol id=i-lock viewBox="0 0 24 24"><rect x=4 y=11 width=16 height=10 rx=2.5 /><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
-<symbol id=i-unlock viewBox="0 0 24 24"><rect x=4 y=11 width=16 height=10 rx=2.5 /><path d="M8 11V7a4 4 0 0 1 7.5-2"/></symbol>
-<symbol id=i-temp viewBox="0 0 24 24"><path d="M10 14.5V5a2 2 0 1 1 4 0v9.500a4 4 0 1 1-4 0ZM12 10v7"/></symbol>
+<symbol id=i-lock viewBox="0 0 24 24"><rect x=4.5 y=10.5 width=15 height=10.5 rx=3 /><path d="M8 10.5V7.500a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id=i-unlock viewBox="0 0 24 24"><rect x=4.5 y=10.5 width=15 height=10.5 rx=3 /><path d="M8 10.5V7a4 4 0 0 1 7.700-1.500"/></symbol>
+<symbol id=i-temp viewBox="0 0 24 24"><path d="M10 14.500V5a2 2 0 1 1 4 0v9.500a4 4 0 1 1-4 0ZM12 10v7"/></symbol>
 <symbol id=i-drop viewBox="0 0 24 24"><path d="M12 3s6 6.3 6 11a6 6 0 0 1-12 0c0-4.700 6-11 6-11Z"/></symbol>
 <symbol id=i-gauge viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0M12 17l4-5"/></symbol>
 <symbol id=i-walk viewBox="0 0 24 24"><circle cx=13 cy=4 r=1.5 /><path d="m8 21 3-6-1-5 3-2 2 4 3 1M10 10l-3 2v2M12 15l3 2 1 4"/></symbol>
 <symbol id=i-sun viewBox="0 0 24 24"><circle cx=12 cy=12 r=4 /><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.500 1.500M17.500 17.500 19 19M19 5l-1.500 1.500M6.500 17.500 5 19"/></symbol>
-<symbol id=i-batt viewBox="0 0 24 24"><rect x=3 y=8 width=16 height=8 rx=2 /><path d="M22 11v2M6 11v2M9 11v2"/></symbol>
+<symbol id=i-batt viewBox="0 0 24 24"><rect x=2.5 y=7.5 width=17 height=9 rx=2.500 /><path d="M22 11v2M6 11v2"/></symbol>
 <symbol id=i-wifi viewBox="0 0 24 24"><path d="M3 9a14 14 0 0 1 18 0M6 13a9 9 0 0 1 12 0M9 16.500a4.500 4.500 0 0 1 6 0M12 20h.01"/></symbol>
 <symbol id=i-cloud viewBox="0 0 24 24"><path d="M7 18a4.500 4.500 0 0 1-.5-9 6 6 0 0 1 11.500 1.500 3.800 3.800 0 0 1-.5 7.500Z"/></symbol>
 <symbol id=i-clock viewBox="0 0 24 24"><circle cx=12 cy=12 r=9 /><path d="M12 7v5l3 2"/></symbol>
 <symbol id=i-gear viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx=16 cy=7 r=2 /><circle cx=8 cy=17 r=2 /></symbol>
+<symbol id=i-plus viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id=i-x viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
 </defs></svg>
+<div id=wall></div>
 
-<nav id=nav hidden><div class=brand><svg class=i><use href="#i-home"/></svg>Casa Inteligente</div>
-<a href="#inicio"><svg class=i><use href="#i-home"/></svg>Início</a>
+<nav id=nav hidden aria-label="Telas">
+<a href="#inicio"><svg class=i><use href="#i-home"/></svg>Casa</a>
 <a href="#fechadura"><svg class=i><use href="#i-lock"/></svg>Fechadura</a>
-<a href="#sensores"><svg class=i><use href="#i-temp"/></svg>Sensores</a>
+<a href="#sensores"><svg class=i><use href="#i-temp"/></svg>Clima</a>
 <a href="#atividade"><svg class=i><use href="#i-clock"/></svg>Atividade</a>
 <a href="#ajustes"><svg class=i><use href="#i-gear"/></svg>Ajustes</a></nav>
 
 <div class=wrap>
-<header><div><h1 id=title>Casa Inteligente</h1><div class=muted id=today style="margin:0"></div></div><span class=pill id=link-pill></span></header>
+<header><h1 id=title>Minha Casa</h1><span class=pill id=link-pill></span></header>
 
 <section id=login class=card hidden><h2>Entrar</h2><form id=fLogin>
 <div id=conn>
@@ -111,42 +145,39 @@ nav a.sel{color:var(--ac)}nav .brand{display:none}
 <main id=app hidden>
 
 <div data-tab=inicio>
- <div class=grid>
-  <div class="card lock" data-s="-1">
-   <div class=lockhead><div class=ring><svg class="i closed"><use href="#i-lock"/></svg><svg class="i opened"><use href="#i-unlock"/></svg></div>
-    <div><span class=muted data-lname>Fechadura</span><span class=lstate>...</span><span class=muted data-lage></span></div></div>
-   <div class=row><button class=pri data-a=unlock>Abrir</button><button data-a=lock>Trancar</button></div>
-  </div>
-  <div class=card><h2>Atividade recente</h2><ul id=recent></ul></div>
+ <div class=chips>
+  <button class=chip id=chipSec><svg class=i style="color:var(--teal)"><use href="#i-lock"/></svg><span><b>Segurança</b><small id=cSec>...</small></span></button>
+  <a href="#sensores" style="color:inherit;text-decoration:none;display:flex"><button class=chip tabindex=-1><svg class=i style="color:var(--blue)"><use href="#i-temp"/></svg><span><b>Clima</b><small id=cClima>...</small></span></button></a>
+  <button class=chip data-a=refresh><svg class=i style="color:var(--green)"><use href="#i-batt"/></svg><span><b>Pilhas</b><small id=sBat>-</small></span></button>
  </div>
+
+ <h3>Porta</h3>
+ <div class=tiles>
+  <div class=tile id=lockTile style="--c:var(--teal)" data-on=false>
+   <button class=ic id=lockIcon aria-label="Abrir ou trancar"><svg class=i><use href="#i-lock"/></svg></button>
+   <button class="tx" id=lockMore style="background:none;padding:0;justify-content:flex-start;text-align:left"><span><b data-lname>Fechadura</b><span class=v id=lockText>...</span></span></button>
+  </div>
+  <div class=tile data-tile=motion style="--c:var(--blue)" hidden><div class=ic><svg class=i><use href="#i-walk"/></svg></div><div class=tx><b>Presença</b><span class=v data-env=motion></span></div></div>
+ </div>
+
  <h3>Ambiente</h3>
  <div class=tiles>
-  <div class="card tile"><div class=ic><svg class=i><use href="#i-temp"/></svg></div><div><b data-env=temp>-</b><br><span>temperatura</span></div></div>
-  <div class="card tile"><div class=ic><svg class=i><use href="#i-drop"/></svg></div><div><b data-env=hum>-</b><br><span>umidade</span></div></div>
-  <div class="card tile"><div class=ic><svg class=i><use href="#i-gauge"/></svg></div><div><b data-env=press>-</b><br><span>pressão do ar</span></div></div>
-  <div class="card tile"><div class=ic><svg class=i><use href="#i-walk"/></svg></div><div><b class=word data-env=motion>-</b><br><span>presença</span></div></div>
-  <div class="card tile"><div class=ic><svg class=i><use href="#i-sun"/></svg></div><div><b class=word data-env=light>-</b><br><span>claridade</span></div></div>
+  <div class=tile data-tile=temp style="--c:var(--orange)" hidden><div class=ic><svg class=i><use href="#i-temp"/></svg></div><div class=tx><b>Temperatura</b><span class=v data-env=temp></span></div></div>
+  <div class=tile data-tile=hum style="--c:var(--blue)" hidden><div class=ic><svg class=i><use href="#i-drop"/></svg></div><div class=tx><b>Umidade</b><span class=v data-env=hum></span></div></div>
+  <div class=tile data-tile=press style="--c:var(--teal)" hidden><div class=ic><svg class=i><use href="#i-gauge"/></svg></div><div class=tx><b>Pressão</b><span class=v data-env=press></span></div></div>
+  <div class=tile data-tile=light style="--c:var(--yellow)" hidden><div class=ic><svg class=i><use href="#i-sun"/></svg></div><div class=tx><b>Claridade</b><span class=v data-env=light></span></div></div>
+  <a class=tile data-noenv href="#sensores" style="color:inherit;text-decoration:none"><span class=ic><svg class=i><use href="#i-plus"/></svg></span><span class=tx><b>Adicionar sensor</b><span class=v>Ver como ligar</span></span></a>
  </div>
- <p class=muted data-noenv hidden></p>
- <h3>Sistema</h3>
+
+ <h3>Central</h3>
  <div class=tiles>
-  <div class="card tile"><div class=ic><svg class=i><use href="#i-batt"/></svg></div><div><b id=sBat>-</b><br><span>pilhas da fechadura</span></div></div>
-  <div class="card tile"><div class=ic><svg class=i><use href="#i-wifi"/></svg></div><div><b class=word id=sSig>-</b><br><span>sinal até a fechadura</span></div></div>
-  <div class="card tile"><div class=ic><svg class=i><use href="#i-cloud"/></svg></div><div><b class=word id=sNet>-</b><br><span>acesso remoto</span></div></div>
+  <div class=tile style="--c:var(--green)"><div class=ic><svg class=i><use href="#i-wifi"/></svg></div><div class=tx><b>Sinal da porta</b><span class=v id=sSig>-</span></div></div>
+  <div class=tile style="--c:var(--blue)"><div class=ic><svg class=i><use href="#i-cloud"/></svg></div><div class=tx><b>Acesso remoto</b><span class=v id=sNet>-</span></div></div>
  </div>
 </div>
 
 <div data-tab=fechadura>
- <div class=seg><button data-go=controle>Controle</button><button data-go=senhas>Senhas</button><button data-go=acessos>Cartões e digitais</button><button data-go=config>Configurar</button></div>
-
- <div data-sub=controle>
-  <div class="card lock" id=hero data-s="-1">
-   <div class=lockhead><div class=ring><svg class="i closed"><use href="#i-lock"/></svg><svg class="i opened"><use href="#i-unlock"/></svg></div>
-    <div><span class=muted data-lname>Fechadura</span><span class=lstate>...</span><span class=muted data-lage></span></div></div>
-   <div class=row><button class=pri data-a=unlock>Abrir</button><button data-a=lock>Trancar</button></div>
-   <button class=wide data-a=refresh>Consultar a fechadura agora</button>
-  </div>
- </div>
+ <div class=seg><button data-go=senhas>Senhas</button><button data-go=acessos>Cartões e digitais</button><button data-go=config>Opções</button></div>
 
  <div data-sub=senhas><div class=grid>
   <div class=card><h2>Nova senha do teclado</h2>
@@ -161,18 +192,18 @@ nav a.sel{color:var(--ac)}nav .brand{display:none}
   <div class=card><h2>Senhas na fechadura</h2><ul id=codes></ul><button class=wide id=pList>Carregar lista</button>
    <p class=muted>Senhas geradas pelo app TTLock só aparecem depois do primeiro uso.</p></div>
   <div class=card><h2>Senha de administrador</h2><p class=muted>Abre a porta e o menu do teclado.</p><p id=admOut></p>
-   <button class=wide id=admGet>Mostrar atual</button><input id=admNew inputmode=numeric maxlength=9 placeholder="Nova (4 a 9 dígitos)"><button class=wide id=admSet>Trocar</button></div>
+   <button class=wide id=admGet>Mostrar atual</button><input id=admNew inputmode=numeric maxlength=9 placeholder="Nova (4 a 9 dígitos)" style="margin-top:12px"><button class=wide id=admSet>Trocar</button></div>
  </div></div>
 
  <div data-sub=acessos><div class=grid>
   <div class=card><h2>Cartões</h2><ul id=cards></ul><button class=wide id=cardList>Carregar cartões</button>
-   <input id=cardName maxlength=30 placeholder="Nome do novo cartão"><button class="pri wide" id=cardAdd>Cadastrar cartão</button></div>
+   <input id=cardName maxlength=30 placeholder="Nome do novo cartão" style="margin-top:12px"><button class="pri wide" id=cardAdd>Cadastrar cartão</button></div>
   <div class=card><h2>Digitais</h2><ul id=fingers></ul><button class=wide id=fingerList>Carregar digitais</button>
-   <input id=fingerName maxlength=30 placeholder="Nome da nova digital"><button class="pri wide" id=fingerAdd>Cadastrar digital</button>
+   <input id=fingerName maxlength=30 placeholder="Nome da nova digital" style="margin-top:12px"><button class="pri wide" id=fingerAdd>Cadastrar digital</button>
    <p class=muted>Para cadastrar, fique na porta: toque em cadastrar e aproxime o cartão, ou encoste o dedo várias vezes até o bip final.</p></div>
   <div class=card id=editBox hidden><h2 id=editTitle>Editar</h2>
    <label>Nome<input id=eName maxlength=30></label><button class=wide id=eSaveName>Salvar nome</button>
-   <label>Válido de<input id=eStart type=datetime-local></label><label>Até<input id=eEnd type=datetime-local></label>
+   <label style="margin-top:14px">Válido de<input id=eStart type=datetime-local></label><label>Até<input id=eEnd type=datetime-local></label>
    <div class=row><button id=eForever>Sempre válido</button><button id=eDates>Salvar validade</button></div>
    <p class=muted>Ou restringir por dia e horário:</p><div class=days id=eDays></div>
    <div class=row><label>Das<input id=eFrom type=time value=08:00></label><label>Até<input id=eTo type=time value=18:00></label></div>
@@ -183,28 +214,28 @@ nav a.sel{color:var(--ac)}nav .brand{display:none}
   <div class=card><h2>Trancamento automático</h2><label>Segundos (0 desliga)<input id=secs type=number min=0 max=900></label>
    <div class=row><button id=alGet>Ler atual</button><button class=pri id=alSet>Salvar</button></div></div>
   <div class=card><h2>Som do teclado</h2><p id=sOut></p><div class=row><button id=sOn>Ligar</button><button id=sOff>Desligar</button></div>
-   <label style="margin-top:10px">Volume<select id=vol><option value=1>1 (baixo)</option><option value=2>2</option><option value=3 selected>3</option><option value=4>4</option><option value=5>5 (alto)</option></select></label><div class=row><button id=sGet>Ler atual</button><button id=vSet>Salvar volume</button></div></div>
+   <label style="margin-top:12px">Volume<select id=vol><option value=1>1 (baixo)</option><option value=2>2</option><option value=3 selected>3</option><option value=4>4</option><option value=5>5 (alto)</option></select></label><div class=row><button id=sGet>Ler atual</button><button id=vSet>Salvar volume</button></div></div>
   <div class=card><h2>Modo passagem (experimental)</h2><p class=muted>Nos horários escolhidos a porta fica destrancada depois de aberta.</p><div class=days id=pmDays></div>
    <div class=row><label>Das<input id=pmFrom type=time value=08:00></label><label>Até<input id=pmTo type=time value=18:00></label></div>
    <div class=row><button id=pmOff>Desligar</button><button class=pri id=pmSet>Ativar</button></div><ul id=pmList></ul><button class=wide id=pmGet>Ver horários ativos</button></div>
   <div class=card><h2>Relógio da fechadura</h2><p id=tOut></p><div class=row><button id=tGet>Ler</button><button id=tSync>Acertar</button></div><p class=muted>Importante para senhas temporárias e para o registro.</p></div>
   <div class=card id=dangerBox hidden><h2 class=bad>Zona de risco</h2><p class=muted>Apaga de uma vez. Não tem como desfazer.</p>
-   <button class=wide data-clear=0>Apagar todas as senhas</button><button class=wide data-clear=1>Apagar todos os cartões</button><button class=wide data-clear=2>Apagar todas as digitais</button></div>
+   <button class="wide bad" data-clear=0>Apagar todas as senhas</button><button class="wide bad" data-clear=1>Apagar todos os cartões</button><button class="wide bad" data-clear=2>Apagar todas as digitais</button></div>
  </div></div>
 </div>
 
 <div data-tab=sensores>
  <div class=grid>
-  <div class=card><h2>Temperatura (°C), últimas 24 h</h2><div class=chart id=cTemp></div></div>
-  <div class=card><h2>Umidade (%), últimas 24 h</h2><div class=chart id=cHum></div></div>
+  <div class=card><h2>Temperatura (°C), 24 h</h2><div class=chart id=cTemp></div></div>
+  <div class=card><h2>Umidade (%), 24 h</h2><div class=chart id=cHum></div></div>
  </div>
  <p class=muted>Uma leitura a cada 10 minutos. O histórico recomeça quando a placa reinicia.</p>
  <details class=card><summary>Ver em tabela</summary><table><thead><tr><th>Quando<th>Temperatura<th>Umidade</thead><tbody id=tHist></tbody></table></details>
  <h3>Como ligar os sensores</h3>
  <div class=card><ul id=wiring>
   <li><div>Temperatura, umidade e pressão (AHT20 + BMP280)<small>SDA no GPIO21, SCL no GPIO22, VCC no 3V3 e GND. É detectado sozinho.</small></div></li>
-  <li><div>Presença (PIR HC-SR501)<small>OUT no GPIO27, VCC no VIN (5 V) e GND.</small></div><label><input type=checkbox id=usePir>Instalado</label></li>
-  <li><div>Claridade (módulo LDR)<small>DO no GPIO34, VCC no 3V3 e GND.</small></div><label><input type=checkbox id=useLdr>Instalado</label></li>
+  <li><div>Presença (PIR HC-SR501)<small>OUT no GPIO27, VCC no VIN (5 V) e GND.</small></div><input type=checkbox id=usePir aria-label="Sensor de presença instalado"></li>
+  <li><div>Claridade (módulo LDR)<small>DO no GPIO34, VCC no 3V3 e GND.</small></div><input type=checkbox id=useLdr aria-label="Sensor de claridade instalado"></li>
  </ul><p class=muted>Desligue a placa antes de ligar os fios.</p></div>
 </div>
 
@@ -215,12 +246,13 @@ nav a.sel{color:var(--ac)}nav .brand{display:none}
 </div></div>
 
 <div data-tab=ajustes><div class=grid>
+ <div class=card><h2>Papel de parede</h2><label>Usar uma foto deste aparelho<input id=wallFile type=file accept="image/*"></label><button class=wide id=wallReset>Voltar ao padrão</button></div>
  <div class=card><h2>Senha do painel</h2><form id=fPass>
   <input name=n type=password minlength=10 placeholder="Nova senha (mín. 10)" required autocomplete=new-password>
   <input name=n2 type=password placeholder="Repita a nova senha" required autocomplete=new-password>
   <button class=wide>Trocar senha</button></form></div>
  <div class=card id=remoteBox hidden><h2>Acesso remoto</h2>
-  <p class=muted>Estes dados ficam na placa, para ela se conectar ao broker. O endereço do GitHub só serve para montar o link que leva a configuração ao celular.</p>
+  <p class=muted style="margin:0 0 10px">Estes dados ficam na placa, para ela se conectar ao broker. O endereço do GitHub só serve para montar o link que leva a configuração ao celular.</p>
   <form id=fRemote>
   <input name=host placeholder="Endereço do broker (EMQX)" required autocapitalize=off>
   <input name=user placeholder="Usuário MQTT da placa" required autocapitalize=off>
@@ -229,11 +261,18 @@ nav a.sel{color:var(--ac)}nav .brand{display:none}
   <input name=cuser placeholder="Usuário MQTT do celular" required autocapitalize=off>
   <input name=cpass type=password placeholder="Senha MQTT do celular" required>
   <button class="pri wide">Salvar na placa</button></form>
-  <p class=muted id=rstat></p><p id=link hidden><a id=linkA>Abrir o painel remoto neste aparelho</a></p></div>
+  <p class=muted id=rstat></p><p id=link hidden><a id=linkA style="color:var(--blue)">Abrir o painel remoto neste aparelho</a></p></div>
  <div class=card id=otaBox hidden><h2>Atualizar a placa</h2><input id=fw type=file accept=.bin><button class=wide id=fwSend>Enviar firmware</button><p class=muted>Não desligue a placa durante o envio.</p></div>
  <div class=card><h2>Sobre a placa</h2><ul id=about></ul><button class=wide id=iLoad>Atualizar</button></div>
 </div></div>
 </main>
 </div>
-<div id=msg></div>
+
+<div id=scrim hidden></div>
+<div id=sheet role=dialog aria-modal=true aria-labelledby=sheetName hidden>
+ <div id=grab><button id=close aria-label="Fechar"><svg class=i><use href="#i-x"/></svg></button><b id=sheetName data-lname>Fechadura</b><span class=lstate>...</span><br><span data-lage></span></div>
+ <button id=sw role=switch aria-label="Fechadura: arraste para cima para abrir, para baixo para trancar" data-s="-1"><span id=knob><svg class=i><use id=knobIcon href="#i-lock"/></svg></span></button>
+ <div class=row><button data-a=refresh>Consultar agora</button><button id=toSettings>Opções</button></div>
+</div>
+<div id=msg role=status></div>
 <script src=app.js></script></html>
